@@ -1,0 +1,82 @@
+.overview-retract-box {
+  position: absolute;
+  top: 80px;
+  right: 12px;
+  z-index: 1;
+  width: 93px;
+  height: 32px;
+  background-color: #505f7b;
+  border-radius: 4px;
+  box-shadow: 0px 2px 12px 0px rgba(0, 60, 160, 0.1);
+  backdrop-filter: blur(20px);
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.overview-expand-box {
+  position: absolute;
+  top: 80px;
+  right: 12px;
+  z-index: 1;
+  width: 288px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  box-shadow: 0px 2px 12px 0px rgba(0, 60, 160, 0.1);
+  backdrop-filter: blur(20px);
+  color: #ffffff;
+  font-size: 12px;
+
+  .overview-expand-header {
+    background-color: #505f7b;
+    border-radius: 8px 8px 0 0;
+    height: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+
+    .overview-expand-icon {
+      width: 16px;
+      height: 16px;
+      background: #5d6d8a;
+      font-weight: 600;
+      margin-right: 10px;
+      font-size: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  .overview-expand-content {
+    height: 168px;
+    padding-bottom: 8px;
+    background-color: #455573;
+    border-radius: 0 0 8px 8px;
+
+    .overview-expand-content-item {
+      display: flex;
+      align-items: center;
+      height: 32px;
+      margin: 0 32px;
+
+      .overview-expand-content-type {
+        width: 48px;
+      }
+
+      .overview-expand-content-day {
+        width: 48px;
+        margin: 0 40px;
+        text-align: center;
+      }
+
+      .overview-expand-content-month {
+        width: 48px;
+        text-align: center;
+      }
+    }
+  }
+}

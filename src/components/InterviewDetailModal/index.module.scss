@@ -1,0 +1,51 @@
+.interview-detail-body {
+  width: 100%;
+}
+.interview-detail-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+}
+.interview-detail-topic {
+  height: 40px;
+  font-size: 14px;
+  color: #003ca0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.interview-detail-content {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 15px;
+}
+.interview-detail-content-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 60px;
+  span {
+    display: inline-block;
+    width: 100%;
+  }
+}
+.interview-detail-content-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: calc(100% - 60px);
+  background-color: #f5f5f5;
+  padding: 15px;
+  .pane-content-text {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 0.12rem;
+  }
+}
+.interview-option {
+  .ant-select-item-option-content {
+    color: #d5e3ed;
+  }
+}

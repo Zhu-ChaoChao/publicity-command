@@ -1,0 +1,48 @@
+.xy-main-layout-logo-wrap {
+  font-family: 'xy-font';
+}
+
+/* 页面结构样式 */
+.custom-pagelayout > .container > .xy-cmspage-layout-header {
+  // padding: 6px 0 16px !important;
+  // padding: 6px 0 16px;
+}
+
+.custom-pagelayout > .container > .xy-cmspage-layout-body {
+  padding: 0 !important;
+}
+
+.cms-page-header-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: rgba(51, 51, 51, 1);
+}
+
+/* 树组件小圆点样式 */
+.tree-noop-circle {
+  .ant-tree-switcher-noop {
+    position: relative;
+
+    .anticon {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin-left: -3px;
+      margin-top: -3px;
+      width: 6px;
+      height: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      border-radius: 50%;
+    }
+  }
+}
+
+/* 列表高亮行样式 */
+.table-fixed-row {
+  background: #e6f7ff;
+}

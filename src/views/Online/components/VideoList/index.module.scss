@@ -1,0 +1,67 @@
+.videoList {
+  width: 100%;
+  height: 100%;
+  background: #44556d;
+  box-sizing: border-box;
+  position: relative;
+  .videoHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center !important;
+    padding: 0.2rem;
+    width: 5.04rem;
+    box-sizing: border-box;
+    height: 0.8rem;
+    font-size: 0.2rem;
+    background-color: #516177;
+    color: #fff;
+    .backConnentPrompt {
+      background-color: #5f6f83;
+      padding: 0.08rem 0.22rem;
+      border-radius: 0.6rem;
+      cursor: pointer;
+    }
+    .extendConnentPrompt {
+      background-color: #5f6f83;
+      padding: 0.1rem 0.14rem;
+      border-radius: 0.3rem;
+      cursor: pointer;
+    }
+  }
+  .videoList_content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    width: 100%;
+    height: calc(100% - 1.4rem);
+  }
+  .videoList_footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(42, 60, 91, 0.6);
+    border-radius: 0px 0px 4px 4px;
+    backdrop-filter: blur(10px);
+    position: fixed;
+    width: 5.04rem;
+    height: 0.8rem;
+    line-height: 0.68rem;
+    bottom: 0.27rem;
+    z-index: 1000;
+    :global .ant-btn-primary {
+      background-color: #cc523d !important;
+      border-color: #cc523d;
+    }
+    button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    img {
+      width: 0.4rem;
+      height: 0.4rem;
+      margin-right: 0.1rem;
+    }
+  }
+}

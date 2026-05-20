@@ -1,0 +1,71 @@
+.inviteToast {
+  width: 320px;
+  height: 216px;
+  background: #1e0202;
+  -webkit-animation: styles_bg_loader 2s ease-out infinite;
+  animation: styles_bg_loader 2s ease-out infinite;
+  border-radius: 8px;
+  position: fixed;
+  z-index: 10;
+  right: 20px;
+  top: 76px;
+  padding: 24px 25px;
+
+  .userLogo {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-image: url('../../assets/images/login/logon2.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  .optBox {
+    width: 144px;
+    margin-top: 24px;
+    margin-left: 60px;
+    color: #ffffff;
+    font-size: 16px;
+    .optBtn {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 400;
+      text-align: center;
+    }
+    .opt {
+      width: 40px;
+      height: 40px;
+      background-repeat: no-repeat;
+      background-size: cover;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .accept {
+      background-image: url(../../assets/images/online/accept.png);
+    }
+    .hangup {
+      background-image: url(../../assets/images/online/hangup.png);
+    }
+  }
+}
+
+@keyframes styles_bg_loader {
+  0% {
+    background-color: #1e0202;
+    box-shadow: 0 0 0 0 rgb(225 170 76 / 0%);
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+  20% {
+    background-color: #715b34;
+    box-shadow: 0 0 0 4px rgba(69, 52, 23, 0.6);
+    -webkit-transform: scale(1.01);
+    transform: scale(1.01);
+  }
+  80% {
+    background-color: #1e0202;
+    box-shadow: 0 0 0 8px rgb(225 170 76 / 0%);
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}

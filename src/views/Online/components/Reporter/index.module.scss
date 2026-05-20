@@ -1,0 +1,187 @@
+.reporter-list {
+  width: 100%;
+  height: 100%;
+  background: #44556d;
+  box-sizing: border-box;
+  position: relative;
+
+  .reporter-header {
+    // height: 1.8rem;
+    height: 1.2rem;
+    background-color: #4f5f77;
+
+    .show-view-list-entry {
+      height: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center !important;
+      box-sizing: border-box;
+      padding: 0.2rem;
+      width: 100%;
+      font-size: 0.2rem;
+      background-color: #3e6199;
+      color: #fff;
+
+      .into-connent-prompt {
+        background-color: #5f6f83;
+        padding: 0.08rem 0.22rem;
+        border-radius: 0.6rem;
+      }
+    }
+
+    .reporter-search {
+      height: 0.6rem;
+      display: flex;
+      align-items: center;
+
+      :global .ant-input-affix-wrapper-focused {
+        border-color: #4f5f77 !important;
+      }
+
+      :global .ant-select {
+        width: 120px;
+      }
+
+      input {
+        color: #fff;
+        background-color: #4f5f77;
+      }
+
+      input::placeholder {
+        color: #bfbfbf;
+      }
+
+      .reporter-icon {
+        margin-left: 0.2rem;
+        font-size: 0.24rem;
+        color: #b1b8c2;
+      }
+
+      :global .ant-select-selector {
+        height: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        background-color: #4f5f77 !important;
+        border: none !important;
+      }
+
+      :global .ant-select-arrow {
+        color: #fff !important;
+      }
+
+      :global .ant-select-single .ant-select-selector .ant-select-selection-item {
+        color: #b1b8c2;
+      }
+    }
+
+    .reporter-sts {
+      width: 100%;
+      box-sizing: border-box;
+      height: 0.6rem;
+      line-height: 0.6rem;
+      padding-left: 0.2rem;
+      background-color: #44556d;
+      border-bottom: 1px solid #4f5f77;
+
+      span {
+        font-size: 0.2rem;
+        color: #fff;
+      }
+    }
+  }
+
+  .reporter-content {
+    width: 100%;
+    height: calc(100% - 2.3rem);
+    overflow-y: auto;
+
+    .reporter-item {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+      height: 1rem;
+      padding: 0.1rem;
+      box-sizing: border-box;
+      border-bottom: 1px solid #4f5f77;
+
+      .reporter-icon {
+        width: 0.54rem;
+        height: 0.54rem;
+        margin-right: 0.1rem;
+        border-radius: 100%;
+        font-size: 0.22rem;
+        color: #fff;
+        background: #41c7ff;
+        line-height: 0.54rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .reporter-info {
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-around;
+        align-items: flex-start;
+        width: 68%;
+        padding: 0.14rem 0 0.14rem 0;
+        height: 1rem;
+
+        .reporter_name {
+          font-size: 0.2rem;
+          font-weight: 600;
+          color: #ffffff;
+          display: flex;
+          align-items: center;
+        }
+
+        .reporter_phone_dept {
+          display: flex;
+          justify-content: flex-start;
+          flex-flow: row nowrap;
+          color: #9ba3af;
+          font-size: 0.18rem;
+
+          .reporter_dept-name {
+            margin-left: 0.1rem;
+            width: 1.6rem;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+          }
+        }
+      }
+
+      .online_address {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        width: 18%;
+        height: 1rem;
+
+        img {
+          width: 0.35rem;
+          height: 0.35rem;
+        }
+      }
+    }
+  }
+
+  .footer-pageview {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(42, 60, 91, 0.6);
+    backdrop-filter: blur(10px);
+    font-size: '.24rem';
+    width: 5.04rem;
+    height: 0.6rem;
+    bottom: 0;
+    font-size: 0.25rem;
+    border-radius: 0 0 5px 5px;
+  }
+}

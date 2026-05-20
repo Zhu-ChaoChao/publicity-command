@@ -1,0 +1,49 @@
+.manu-body {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 550px;
+  .manu_left {
+    width: 64%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20px 20px 80px 20px;
+    .total-fontNum {
+      font-size: 14px;
+      color: #a8a9ab;
+    }
+    .manu-title {
+      font-weight: 800;
+      font-size: 20px;
+      margin: 20px 0;
+    }
+    .manu-content {
+      height: 415px;
+      overflow-y: auto;
+      img {
+        object-fit: contain;
+      }
+    }
+    .manuResource {
+      width: 100%;
+      height: 415px;
+      overflow-y: auto;
+
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+    img {
+      width: 100%;
+      object-fit: contain;
+    }
+  }
+  .manu_right {
+    width: 36%;
+    height: 100%;
+    box-sizing: border-box;
+    border-left: 1px solid #e5e5e5;
+  }
+}

@@ -1,0 +1,58 @@
+.topic-box {
+  margin: 0 24px;
+
+  .topic-dep {
+    width: 64px;
+    height: 24px;
+    background: #e5ebf5;
+    color: #003ca0;
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .topic-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 12px 0 4px;
+  }
+
+  .topic-time {
+    font-size: 12px;
+    margin: 4px 0 8px;
+    color: #a7a7a7;
+  }
+
+  .topic-interview {
+    margin: 12px 12px 0;
+
+    .topic-interview-title {
+      font-weight: 600;
+    }
+
+    .topic-interview-item {
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .topic-interview-info {
+        display: flex;
+        align-items: center;
+
+        .topic-interview-state {
+          width: 44px;
+          height: 20px;
+          background: #ff8000;
+          border-radius: 4px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          color: #fff;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}

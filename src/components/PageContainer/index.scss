@@ -1,0 +1,57 @@
+$prefix: 'global-page-container';
+
+.#{$prefix}-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  //overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(5, 12, 51, 0.06);
+  min-width: 1200px;
+  &:last-child {
+    border-right: 0;
+  }
+}
+
+.#{$prefix}-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+
+  &.auto-height {
+    min-height: 62px;
+    padding: 15px 20px;
+  }
+
+  &.type-footer {
+    position: relative;
+    background: #ebf0f3;
+    box-shadow: 0 -4px 6px -4px rgba(5, 12, 51, 0.1);
+    height: auto !important;
+    flex: unset !important;
+    padding: 0;
+  }
+}
+
+.#{$prefix}-scroll {
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+}
+
+.#{$prefix}-group {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  .#{$prefix}-group-container {
+    width: 100%;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+  }
+}
