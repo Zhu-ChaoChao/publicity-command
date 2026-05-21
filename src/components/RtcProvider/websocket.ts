@@ -23,9 +23,6 @@ export default ({ address, onclose }, callback) => {
       onclose();
     }, 4000);
   };
-  // roomSocket.onerror = function () {
-  //   // 尝试连接
-  // };
 
   return roomSocket;
 };

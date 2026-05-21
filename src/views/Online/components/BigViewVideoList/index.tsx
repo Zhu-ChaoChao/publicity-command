@@ -3,9 +3,9 @@ import RtcProvider, { RtcContext } from '@/components/RtcProvider';
 import { useSelector, useDispatch } from '@/store';
 import { CompressOutlined, UserOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { Space, Button, Tabs, message, Modal } from 'antd';
-import InviteReporterList from '@/views/Online/components/InviteReporterList'; //邀请记者列表
-import VideoItem from '../VideoItem'; //每个视频连接模块
-import BigVideoItem from '../BigVideoItem'; //展开的大屏幕
+import InviteReporterList from '@/views/Online/components/InviteReporterList';
+import VideoItem from '../VideoItem';
+import BigVideoItem from '../BigVideoItem';
 import stopCall from '@/assets/images/largeScreen/stopCall.png';
 import PingPu from '@/assets/images/largeScreen/pingpu.png';
 import HuiYi from '@/assets/images/largeScreen/huiyi.png';
@@ -30,12 +30,12 @@ const BigViewVideoList = (props) => {
   } = props;
   const { webrtc, socket, initSocket } = useContext(RtcContext);
   const { onLineUserList, joinParams, roomId } = useSelector((state) => state.videoCall);
-  const [isShowReporterList, setIsShowReporterList] = useState(false); //是否显示记者列表
-  const [isOpen, setIsOpen] = useState(true); //是否双击让视频变大
-  const [nowUser, setNowUser] = useState<any>({}); // 当前大屏模式显示的人员信息
+  const [isShowReporterList, setIsShowReporterList] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
+  const [nowUser, setNowUser] = useState<any>({});
   console.log(localUser, 'localUrse---------------------------------');
   console.log(onLineUserList, 'onLineUserList---------------------');
-  //是否是主持人
+
   const isHomeOwner = useMemo(() => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     return tempAuth?.isHost == 1 ? true : false;
@@ -86,7 +86,7 @@ const BigViewVideoList = (props) => {
           </span>
         </Space>
       </div>
-      {/* 内容模块 1.平铺模式 2.会议模式*/}
+
       {tabKey == '1' ? (
         <div className={styles.confierenceBox}>
           <div className={styles.tilingMode}>
@@ -144,7 +144,7 @@ const BigViewVideoList = (props) => {
                   );
                 })}
             </div>
-            {/*侧边栏*/}
+
             <div
               className={styles.sidebarIsOpen}
               onClick={() => {
@@ -164,7 +164,6 @@ const BigViewVideoList = (props) => {
           </div>
         </div>
       )}
-      {/* 底部，不是主持人不展示下方挂断 */}
 
       <div className={styles.footer}>
         <div />

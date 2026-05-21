@@ -8,7 +8,7 @@ const topRouterConfig: IRouterConfig[] = [
     title: '指挥调度',
     exact: true,
     hideInMenu: true,
-    // code: 'ONLINE',
+
     component: () => import(/* webpackChunkName: "Online" */ '@/views/Online'),
   },
 ];

@@ -32,8 +32,8 @@ function Reporter(props) {
     setIsShowVideoList,
     inviteUser,
   } = props;
-  const [reporterNum, setReporterNum] = useState(null); //记者人数
-  const [nowAddress, setNowAddress] = useState(''); //当前点击的记者图片显示黄色
+  const [reporterNum, setReporterNum] = useState(null);
+  const [nowAddress, setNowAddress] = useState('');
   const [searchValue, setSearchValue] = useState('');
   const [state, setState] = useState('0');
   const [total, setTotal] = useState(0);
@@ -79,7 +79,6 @@ function Reporter(props) {
         }
       });
     } else {
-      //房间中没有当前记者
       api.online.cmsRefuse({ roomId: tempAuth?.roomId, userId: tempAuth?.userId }).then((res) => {
         if (res.status === 200 || res.code === 0) {
           localStorage.removeItem('joinParams');
@@ -96,7 +95,7 @@ function Reporter(props) {
       });
     }
   };
-  //记者列表
+
   const getReporter = async (value) => {
     const res = await api.online.getReporterList({
       keyword: value.keyword,
@@ -112,35 +111,33 @@ function Reporter(props) {
       setTotal(res.total);
       console.log('setLocationData', res.list);
       setLocationData(res.list);
-      // setActiveItem(currentUser || {});
-      // setNowAddress(res?.list?.[0]?.userId);
-      // getReporterDetail(res?.list?.[0]?.userId);
+
       getReporterDetail(currentUser?.id);
     }
   };
-  //记者数量
+
   const getReporterNum = async (value) => {
     const res = await api.online.getReporterNumber({});
     if (res.code === 0 || res.status === 200) {
       setReporterNum(res.data);
     }
   };
-  //搜索关键词
+
   const onSearch = (e) => {
     setSearchValue(e.target.value);
     getReporter({ pageNum, pageSize: 20, keyword: e.target.value, state });
   };
-  //选择框
+
   const selectHandle = (value) => {
     setState(value);
     getReporter({ pageNum, pageSize: 20, keyword: searchValue, state: value });
   };
-  //分页
+
   const onPagination = (value) => {
     setPageNum(value);
     getReporter({ pageNum: value, pageSize: 20, keyword: searchValue, state });
   };
-  //定位
+
   const onClickLocation = (item) => {
     if (nowAddress == item.userId) {
       setTimeout(() => {
@@ -191,7 +188,6 @@ function Reporter(props) {
               className={styles.intoConnentPrompt}
               onClick={() => {
                 setIsShowVideoList(true);
-                // setIsShowBigVideoView(true);
               }}
             >
               进入
@@ -219,9 +215,6 @@ function Reporter(props) {
               { value: '0', label: '全部' },
               { value: '1', label: '在线' },
               { value: '2', label: '离线' },
-              // { value: '3', label: '待采访' },
-              // { value: '4', label: '采访中' },
-              // { value: '5', label: '空闲' },
             ]}
           />
         </div>
@@ -271,7 +264,6 @@ function Reporter(props) {
                   </div>
                 </div>
                 <div className={styles.online_address}>
-                  {/* 视频图标 */}
                   {item.online ? (
                     <>
                       {isInviteUser(item) ? (
@@ -289,7 +281,6 @@ function Reporter(props) {
                     <img src={onLineFalse} />
                   )}
 
-                  {/* 定位图标 */}
                   {item.latitude && item.longitude ? (
                     <img
                       src={nowAddress == item.userId ? u_addressNow : u_addressTrue}

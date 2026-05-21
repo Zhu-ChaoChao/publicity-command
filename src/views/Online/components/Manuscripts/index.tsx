@@ -22,25 +22,24 @@ const Manuscripts = (props) => {
   const { setLocationData, setActiveItem, getReporterDetail, getReporterInfo } = props;
   const status = ['初稿', '待审核', '审核中', '成品稿', '已退回'];
   const [statusList, setStatusList] = useState<any>([]);
-  const [manuscriptData, setManuscriptData] = useState([]); // 稿件列表
-  const [manuscriptId, setManuscriptId] = useState(''); // 稿件id
-  const [activeKey, setActiveKey] = useState(''); //默认展开稿件
+  const [manuscriptData, setManuscriptData] = useState([]);
+  const [manuscriptId, setManuscriptId] = useState('');
+  const [activeKey, setActiveKey] = useState('');
   const [keyword, setKeyword] = useState('');
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
   const [total, setTotal] = useState(0);
   const [pageNum, setPageNum] = useState(1);
-  const [nowAddress, setNowAddress] = useState(''); //当前点击的记者图片显示黄色
-  const [isShowManu, setIsShowManu] = useState(false); //采访安排详情
-  const [topicId, setTopicId] = useState(''); // 选题id
-  const [taskId, setTaskId] = useState(''); // 记者id
-  const [topicVisible, setTopicVisible] = useState(false); // 选题弹窗
-  const [infoOpen, setInfoOpen] = useState(false); //策划任务详情
+  const [nowAddress, setNowAddress] = useState('');
+  const [isShowManu, setIsShowManu] = useState(false);
+  const [topicId, setTopicId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [topicVisible, setTopicVisible] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [currentInfo, setCurrentInfo] = useState({});
-  const [interviewDetailVisible, setInterviewDetailVisible] = useState<any>(false); // 采访安排弹窗
-  const [detailId, setDetailId] = useState<any>(''); // 采访安排id
+  const [interviewDetailVisible, setInterviewDetailVisible] = useState<any>(false);
+  const [detailId, setDetailId] = useState<any>('');
 
-  // 稿件状态
   const getManuStatics = async () => {
     const arr = [
       { name: '今日创建', num: 0 },
@@ -56,7 +55,6 @@ const Manuscripts = (props) => {
     }
   };
 
-  // 列表
   const getManuPage = async (value) => {
     const res = await api.online.manuPage({
       ...value,
@@ -83,17 +81,6 @@ const Manuscripts = (props) => {
     getManuPage({ pageNum: 1, pageSize: 20 });
   }, []);
 
-  // const showInterviewDetail = async (id) => {
-  //   setIsShowInterview(true);
-  //   const res = await manuscriptDetail({ id });
-  //   if (res.code == 0) {
-  //     setInterviewInfo(res.data);
-  //     return;
-  //   }
-  //   message.error(res.message)
-  // }
-
-  // 日期筛选
   const changeData = (date, dateString) => {
     setStart(dateString[0]);
     setEnd(dateString[1]);
@@ -109,20 +96,17 @@ const Manuscripts = (props) => {
     getManuPage({ pageNum: 1, pageSize: 20, keyword, start: startTime, end: endTime });
   };
 
-  // 搜索关键词
   const searchKeyword = (e) => {
     setKeyword(e.target.value);
     setPageNum(1);
     getManuPage({ pageNum: 1, pageSize: 20, keyword: e.target.value, start, end });
   };
 
-  // 分页
   const onPagination = (value) => {
     setPageNum(value);
     getManuPage({ pageNum: value, pageSize: 20, keyword, start, end });
   };
 
-  // 重置
   const reset = () => {
     setPageNum(1);
     setKeyword('');
@@ -131,7 +115,6 @@ const Manuscripts = (props) => {
     getManuPage({ pageNum: 1, pageSize: 20 });
   };
 
-  // 定位
   const onClickLocation = (itm) => {
     setNowAddress(itm?.id);
     setActiveItem(itm);

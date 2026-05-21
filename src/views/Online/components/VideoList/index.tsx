@@ -4,8 +4,8 @@ import { CompressOutlined, UserOutlined, ArrowLeftOutlined } from '@ant-design/i
 import { useSelector, useDispatch } from '@/store';
 
 import stopCall from '@/assets/images/largeScreen/stopCall.png';
-import InviteReporterList from '../InviteReporterList'; //邀请记者列表
-import VideoItem from '../VideoItem'; //单个视频模块
+import InviteReporterList from '../InviteReporterList';
+import VideoItem from '../VideoItem';
 import { useInitialState } from '@/.xylib';
 
 import api from '@/services';
@@ -27,7 +27,7 @@ function VideoList(props) {
     closeRoomHandle,
     refreshVideoList,
   } = props;
-  const [isShowReporterList, setIsShowReporterList] = useState(false); //是否显示记者列表
+  const [isShowReporterList, setIsShowReporterList] = useState(false);
   console.log(onLineUserList, 'onLineUserList');
 
   useEffect(() => {
@@ -100,7 +100,7 @@ function VideoList(props) {
               <VideoItem
                 refreshFlag={refreshFlag}
                 isShowVideoList={isShowVideoList}
-                previewUser={{}} //没有大屏预览传空
+                previewUser={{}}
                 userInfo={item}
                 getAllUser={getAllUser}
                 localUser={localUser}

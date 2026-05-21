@@ -43,28 +43,15 @@ const Header = () => {
       });
     }
   };
-  // 退出登录
+
   const loginOut = () => {
     closeRoomHandle();
     setTimeout(() => {
       window.open(`${window.location.origin}/portal/login`, '_self');
     }, 1000);
-
-    // window.open(`/planning/clientLogout`, '_self');
-    // areaGetByParentId().then((res) => {
-    //   if (res.code === 0) {
-    //     message.info('退出成功');
-    //     history.push(routerTree.login);
-    //     clearStorageTokenInfo();
-    //   } else message.info(res.message || '操作失败');
-    // })
   };
 
   const backStaging = () => {
-    // window.open(
-    //   `${window.location.origin}/statics/convergence-portal/index.html#/convergencePlatformNew`,
-    //   '_self',
-    // );
     window.close();
   };
 

@@ -10,7 +10,6 @@ export { default as useOnUpdate } from './useOnUpdate';
 export { default as useScrollDownFn } from './useScrollDownFn';
 export { default as useDebounce } from './useDebounce';
 export { default as useDebounceFn } from './useDebounceFn';
-// export { default as useThrottle } from './useThrottle';
 export { default as useThrottleFn } from './useThrottleFn';
 
 export { default as useRoleState } from './useRoleState';

@@ -12,10 +12,10 @@ import TopicsModal from '@/components/TopicsModal';
 const InterviewDetailModal = (props) => {
   const { visible, setVisible, id } = props;
   const [info, setInfo] = useState<any>({});
-  const [topicId, setTopicId] = useState(''); // 选题id
-  const [taskId, setTaskId] = useState(''); // 记者id
-  const [topicVisible, setTopicVisible] = useState(false); // 选题弹窗
-  const [spinning, setSpinning] = useState(false); // 选题弹窗
+  const [topicId, setTopicId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [topicVisible, setTopicVisible] = useState(false);
+  const [spinning, setSpinning] = useState(false);
   const status = ['其他', '派车', '来车', '公交', '地铁', '摩的', '自驾', '出租车', '跟随'];
 
   useEffect(() => {

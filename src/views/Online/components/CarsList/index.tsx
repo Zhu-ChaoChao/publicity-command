@@ -14,9 +14,8 @@ const CarsList = (props) => {
   const [total, setTotal] = useState(0);
   const [pageNum, setPageNum] = useState(1);
   const [carStatus, setCarStatus] = useState(null);
-  const [nowAddress, setNowAddress] = useState<any>({}); // 当前选中车辆数据
+  const [nowAddress, setNowAddress] = useState<any>({});
 
-  // 车辆状态
   const getVehicleStatus = async () => {
     const arr = [
       { name: '全部车辆', num: 0, status: null },
@@ -36,7 +35,6 @@ const CarsList = (props) => {
     }
   };
 
-  // 列表
   const getcarsPage = async (value) => {
     const res = await api.online.vehicleListsPage({
       ...value,
@@ -53,26 +51,22 @@ const CarsList = (props) => {
     getcarsPage({ pageNum: 1, pageSize: 20 });
   }, []);
 
-  // 搜索关键词
   const searchKeyword = (e) => {
     setPlateNumber(e.target.value);
     setPageNum(1);
     getcarsPage({ pageNum: 1, pageSize: 20, plateNumber: e.target.value, status: carStatus });
   };
 
-  // 车辆状态
   const changeStatus = (item) => {
     setCarStatus(item.carStatus);
     getcarsPage({ pageNum: 1, pageSize: 20, plateNumber, status: item.carStatus });
   };
 
-  // 分页
   const onPagination = (value) => {
     setPageNum(value);
     getcarsPage({ pageNum: value, pageSize: 20, plateNumber, status: carStatus });
   };
 
-  //定位
   const onClickLocation = (item) => {
     setNowAddress(item?.applicantId);
     setActiveItem(item);
@@ -108,7 +102,7 @@ const CarsList = (props) => {
                 {item?.applicantName && <span>申请人：{item?.applicantName}</span>}
               </span>
             </div>
-            {/* 0可用 1维修 2出车 9停用 */}
+
             {item.status === 2 ? (
               <span
                 className={styles.info_right}
@@ -143,17 +137,6 @@ const CarsList = (props) => {
             style={{ marginBottom: '0.1rem' }}
           />
         )}
-        {/* <Button
-          style={{ width: '2.5rem' }}
-          size="small"
-          shape="round"
-          ghost={true}
-          onClick={() =>
-            window.open(`${window.location.origin}/statics/convergence-reserve-car/index.html#/`)
-          }
-        >
-          车辆管理
-        </Button> */}
       </div>
     </div>
   );

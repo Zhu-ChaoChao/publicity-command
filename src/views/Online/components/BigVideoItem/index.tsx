@@ -16,7 +16,6 @@ const BigVideoItem = (props) => {
     props;
   console.log(nowUser, 'nowUser');
 
-  // 房主
   const isHomeOwner = () => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     return tempAuth?.isHost == 1 ? 1 : 0;
@@ -27,17 +26,16 @@ const BigVideoItem = (props) => {
   }, [previewUser]);
   return (
     <div className={styles.bigVideo_body}>
-      {/* 关闭视频显示蒙层 */}
       {!nowUser?.video && nowUser?.identity != 1 && (
         <div className={styles.offvideo}>对方已关闭画面</div>
       )}
-      {/* 视频显示模块 */}
+
       <div
         id="mainVideo"
         className={styles.video}
         style={{ position: nowUser?.video ? 'absolute' : 'relative' }}
       />
-      {/* {!nowUser?.video && ( */}
+
       <div
         className={styles.connectBefor}
         style={{
@@ -49,38 +47,31 @@ const BigVideoItem = (props) => {
           <img alt="" src={nowUser?.icon || defaultIcon} />
         </div>
       </div>
-      {/* )} */}
 
-      {/* 底部信息 */}
       <div className={styles.videoInfo}>
         <span className={styles.userName}>{nowUser?.name}</span>
         {nowUser?.userId?.includes(currentUser.id) && (
           <Space className={styles.btnStatus}>
-            {/* 关闭视频 */}
             {nowUser?.video && (
               <img
                 src={onVideo}
                 alt=""
                 onClick={() => {
-                  // if () {
                   chnageUserListInfo(nowUser?.userId, ['VIDEO_OFF'], true);
-                  // }
                 }}
               />
             )}
-            {/* 打开视频 */}
+
             {!nowUser?.video && (
               <img
                 src={offVideo}
                 alt=""
                 onClick={() => {
-                  // if (nowUser?.userId?.includes(currentUser.id)) {
                   chnageUserListInfo(nowUser?.userId, ['VIDEO_ON'], true);
-                  // }
                 }}
               />
             )}
-            {/* 关闭音频 */}
+
             {nowUser?.audio && (
               <img
                 src={onVoice}
@@ -90,7 +81,7 @@ const BigVideoItem = (props) => {
                 }}
               />
             )}
-            {/* 开启音频 */}
+
             {!nowUser?.audio && (
               <img
                 src={offVoice}

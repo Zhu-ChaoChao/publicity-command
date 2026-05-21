@@ -17,7 +17,7 @@ const ReporterList = (props) => {
   const [reporterList, setReporterList] = useState();
   const [keyword, setKeyword] = useState('');
   const [total, setTotal] = useState(0);
-  const [appInfo, setAppInfo] = useState({}); //用户信息app
+  const [appInfo, setAppInfo] = useState({});
   //判断视频列表是否已经存在列表中的记者
   const isInviteUser = (row) => {
     const arr = onLineUserList?.filter((item) => {
@@ -30,61 +30,22 @@ const ReporterList = (props) => {
       return false;
     }
   };
-  //获取用户appId
-  // const getUserAppId = () => {
-  //   api.online
-  //     .getAppId({
-  //       lesseeId: currentUser.lesseeId,
-  //       moduleCode: 'CED',
-  //     })
-  //     .then((res) => {
-  //       if (res.status === 200) {
-  //         setAppInfo(res.data);
-  //       }
-  //     });
-  // };
-  //邀请某位记者
+
   const inviteUser = (row) => {
     console.log('userItemrowrow', row);
-    //用户信息
+
     let userList = [
       {
-        // getuiId: row?.getuiId || row.deviceToken,
         icon: row.userPortrait,
         identity: 0,
         name: row.userName,
         userId: `${row.userId}`,
-        // userSourceId: row.userId,
       },
     ];
     const tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     console.log(tempAuth, 'tempAuth');
     const params = {
-      // alert: '邀请您视频通话',
-      // appId: appInfo?.appId || '',
-      // componentStr: '',
-      // connectionPushRequest: {
-      //   callType: 2,
-      //   hostId: tempAuth?.userId.replace('admin-c_', 'admin-'),
-      //   icon: currentUser.headImg,
-      //   liveTitle: '',
-      //   reporterId: '',
-      //   roomId: tempAuth?.roomId,
-      //   singleCall: 0,
-      //   startDate: '',
-      // },
-      // packageStr: '',
-      // title: '',
       roomId: tempAuth?.roomId,
-      // userInfoList: [
-      //   {
-      //     clientId: row?.getuiId || row.deviceToken,
-      //     userId: `${row?.userId || row?.id}`,
-      //     userOriginalId: row?.userId || row?.id,
-      //     identity: 0,
-      //     name: row.userName,
-      //   },
-      // ],
       userList,
     };
 
@@ -156,7 +117,6 @@ const ReporterList = (props) => {
     },
   ];
 
-  //一键选择
   const handleSelectAll = () => {
     if (selectedRows.length < 1) {
       message.warning('请选择记者加入会议');
@@ -165,41 +125,14 @@ const ReporterList = (props) => {
     const tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     let userList = selectedRows.map((item) => {
       return {
-        // getuiId: item.getuiId,
         icon: item.userPortrait,
         identity: 0,
         name: item.userName,
         userId: `${item.userId}`,
-        // userSourceId: item.userId,
       };
     });
-    // let userInfoList = selectedRows.map((item) => {
-    //   return {
-    //     clientId: item.getuiId,
-    //     userId: `${item.userId}`,
-    //     userOriginalId: item.userId,
-    //     identity: 0,
-    //     name: item.userName,
-    //   };
-    // });
     const params = {
-      // alert: '邀请您视频通话',
-      // appId: appInfo?.appId || '',
-      // componentStr: '',
-      // connectionPushRequest: {
-      //   callType: 2,
-      //   hostId: tempAuth?.userId.replace('admin-c_', 'admin-'),
-      //   icon: currentUser.headImg,
-      //   liveTitle: '',
-      //   reporterId: '',
-      //   roomId: tempAuth?.roomId,
-      //   singleCall: 0,
-      //   startDate: '',
-      // },
-      // packageStr: '',
-      // title: '',
       roomId: tempAuth?.roomId,
-      // userInfoList,
       userList,
     };
     api.online.callCultureUser({ ...params }).then((res) => {
@@ -230,7 +163,6 @@ const ReporterList = (props) => {
   };
   useEffect(() => {
     getOnlineReport({ pageNum: 1, pageSize: 20 });
-    // getUserAppId();
   }, []);
   return (
     <div>

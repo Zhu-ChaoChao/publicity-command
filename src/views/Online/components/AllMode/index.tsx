@@ -5,13 +5,13 @@ import RtcProvider, { RtcContext } from '@/components/RtcProvider';
 import { Modal, message, Tabs } from 'antd';
 import { useHistory } from 'react-router-dom';
 import OrgMap from '../OrgMap';
-import Reporter from '../Reporter'; //记者列表
-import VideoList from '../VideoList'; //通话列表
-import Interview from '../Interview'; //采访安排
-import PlanTask from '../PlanTask'; //策划任务
-import Manuscripts from '../Manuscripts'; //稿件动态
-import CarsList from '../CarsList'; //车辆列表
-import BigViewVideoList from '../BigViewVideoList'; //大屏模式视频列表
+import Reporter from '../Reporter';
+import VideoList from '../VideoList';
+import Interview from '../Interview';
+import PlanTask from '../PlanTask';
+import Manuscripts from '../Manuscripts';
+import CarsList from '../CarsList';
+import BigViewVideoList from '../BigViewVideoList';
 import arrowLeft from '@/assets/images/largeScreen/Arrow-left.png';
 import arrowRight from '@/assets/images/largeScreen/Arrow-right.png';
 import styles from './index.module.scss';
@@ -25,11 +25,17 @@ import { getListItemInfo, formatAuthInfo, formatAuthInfo2 } from '@/utils';
 import InviteToast from '@/components/InviteToast';
 import DingRTC from 'dingrtc';
 
+/**
+ * 记者连线主页面，负责鉴权、建房、收发 WebSocket 消息，并联动地图和视频列表。
+ */
 const AllMode = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const { isRmptPlanning, tabKey } = CloudUtils.getQuery(history.location.search);
-  //获取路径中的参数
+
+  /**
+   * 根据路由参数确定默认展示的标签页。
+   */
   const getInitTabKeyValue = () => {
     if (!tabKey || tabKey == '1') {
       return '1';
@@ -49,29 +55,34 @@ const AllMode = () => {
   const { currentUser } = useInitialState();
 
   const [isOpen, setIsOpen] = useState(true);
-  const [previewVido, setPreviewVido] = useState({});
-  const [previewAudio, setPreviewAudio] = useState({});
-  const [isShowVideoList, setIsShowVideoList] = useState(false); //是否显示视频列表
-  const [isShowBigVideoView, setIsShowBigVideoView] = useState(false); //是否显示大屏模式的视频列表
+  const [previewVido, setPreviewVido] = useState<any>({});
+  const [previewAudio, setPreviewAudio] = useState<any>({});
+  const [isShowVideoList, setIsShowVideoList] = useState(false);
+  const [isShowBigVideoView, setIsShowBigVideoView] = useState(false);
   const [curTab, setCurTab] = useState(getInitTabKeyValue());
-  const [locationData, setLocationData] = useState([]); //有定位的数据
-  const [activeItem, setActiveItem] = useState<any>({}); //选中的数据
-  const [reporterInfo, setReporterInfo] = useState<any>({}); // 地图上的记者详情
-  const [reporterObj, setReporterObj] = useState({}); //v2.2.2增加记者详情接口，与上方返回内容不同
-  const [videoKey, setVideoKey] = useState('1'); //大屏视频列表模式中的平铺模式or会议模式
-  const [localUser, setLocalUser] = useState({}); // 本地用户
-  const [previewUser, setPreviewUser] = useState({}); // 预览用户
-  const [current, setCurrent] = useState({});
-  const [refreshFlag, setRefreshFlag] = useState(1); //刷新视频模块组件
-  const [refreshVideoList, setRefreshVideoList] = useState(1); //刷新视频列表模式
-  const [appInfo, setAppInfo] = useState({}); //用户信息app
-  //是否是主持人
+  const [locationData, setLocationData] = useState<any[]>([]);
+  const [activeItem, setActiveItem] = useState<any>({});
+  const [reporterInfo, setReporterInfo] = useState<any>({});
+  const [reporterObj, setReporterObj] = useState<any>({});
+  const [videoKey, setVideoKey] = useState('1');
+  const [localUser, setLocalUser] = useState<any>({});
+  const [previewUser, setPreviewUser] = useState<any>({});
+  const [current, setCurrent] = useState<any>({});
+  const [refreshFlag, setRefreshFlag] = useState(1);
+  const [refreshVideoList, setRefreshVideoList] = useState(1);
+  const [appInfo, setAppInfo] = useState({});
+
+  /**
+   * 判断当前账号是否为主持人。
+   */
   const isHomeOwner = () => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     return tempAuth?.isHost == 1 ? true : false;
   };
 
-  // 记者详情
+  /**
+   * 拉取记者详情，用于侧边栏和地图卡片展示。
+   */
   const getReporterDetail = (id) => {
     if (id) {
       const formData = new FormData();
@@ -83,7 +94,9 @@ const AllMode = () => {
       });
     }
   };
-  //v2.2.2增加记者详情，与上方返回内容不同
+  /**
+   * 拉取记者补充信息，用于地图卡片展示。
+   */
   const getReporterInfo = (id) => {
     if (id) {
       api.online.reporterInfo({ id }).then((res) => {
@@ -93,7 +106,9 @@ const AllMode = () => {
       });
     }
   };
-  //进入聊天室前进行鉴权
+  /**
+   * 进入房间前重新获取 DingRTC 鉴权信息，并初始化 WebSocket 连接。
+   */
   const entryBeforAuth = async (roomId, userItem) => {
     const res = await api.online.getRtcAuth({
       identity: 1,
@@ -102,28 +117,16 @@ const AllMode = () => {
     });
     if (res.status === 200) {
       localStorage.setItem('joinParams', JSON.stringify({ ...res.obj, isHost: 1 }));
-      dispatch.videoCall.setJoinParams({ ...res.obj, isHost: 1 }); //identity //是否是主持人0否1是
+      dispatch.videoCall.setJoinParams({ ...res.obj, isHost: 1 });
       setTimeout(() => {
         console.log('initSocket然后进入页面');
         initSocket();
       }, 0);
     }
   };
-  //获取appId
-  // const getUserAppId = () => {
-  //   api.online
-  //     .getAppId({
-  //       lesseeId: currentUser.lesseeId,
-  //       moduleCode: 'CED',
-  //     })
-  //     .then((res) => {
-  //       if (res.status === 200) {
-  //         localStorage.setItem('appInfo', JSON.stringify(res.data));
-  //         setAppInfo(res.data);
-  //       }
-  //     });
-  // };
-  //邀请某位用户进行视频通话
+  /**
+   * 邀请指定记者发起连线：创建房间、发起邀请并打开视频列表。
+   */
   const inviteUser = async (userItem) => {
     console.log(userItem, 'userItem');
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
@@ -132,37 +135,11 @@ const AllMode = () => {
       (Math.random() + Math.floor(Math.random() * 9 + 1)) * Math.pow(10, 9),
     );
     let params = {
-      // alert: '邀请您视频通话',
-      // appId: appInfo?.appId || '',
-      // componentStr: '',
-      // connectionPushRequest: {
-      //   callType: 2,
-      //   hostId: `admin-${currentUser.id}`,
-      //   icon: currentUser.headImg,
-      //   liveTitle: '',
-      //   reporterId: '',
-      //   roomId: roomIdMath,
-      //   singleCall: 0,
-      //   startDate: '',
-      // },
-      // packageStr: '',
-      // title: '',
       roomId: roomIdMath,
-      // userInfoList: [
-      //   {
-      //     clientId: userItem?.getuiId || userItem.deviceToken,
-      //     userId: `${userItem?.userId || userItem?.id}`,
-      //     userOriginalId: userItem?.userId || userItem?.id,
-      //     identity: 0,
-      //     name: userItem.userName,
-      //   },
-      // ],
     };
-    //先判断是否已经创建过会议房间
+    // 先判断是否已经创建过会议房间
     if (tempAuth?.roomId) {
-      //进入房间前鉴权
       entryBeforAuth(tempAuth?.roomId, userItem);
-      //用户信息
       let userList = [
         {
           getuiId: userItem.getuiId || null,
@@ -182,34 +159,27 @@ const AllMode = () => {
               data: userList,
             },
           });
-          setIsShowVideoList(true); //邀请人员成功跳转到视频通话页面
+          setIsShowVideoList(true);
         } else {
           message.warning(res.msg);
         }
       });
     } else {
-      //第一个对象当前用户信息，第二个邀请的某用户息
       let userList = [
         {
-          // getuiId: currentUser.getuiId,
           icon: currentUser.headImg,
           identity: 1,
           name: currentUser.username || currentUser.name,
           userId: `${currentUser.id}`,
-          // userSourceId: currentUser.id,
         },
         {
-          // getuiId: userItem.getuiId || null,
           icon: userItem.headImg || userItem.headimg,
           identity: 0,
           name: userItem.userName || userItem?.username,
           userId: `${userItem?.userId || userItem?.id}`,
-          // userSourceId: userItem.userId || userItem?.id,
         },
       ];
-      //创建房间
       let roomRes = await api.online.getCreateRoom({
-        // lesseeId: currentUser.lesseeId,
         roomId: roomIdMath,
         roomUserList: userList,
       });
@@ -218,13 +188,8 @@ const AllMode = () => {
         return;
       }
       console.log('走这一步');
-      /* start 这一步是为了创建房间时给客户端推流 */
-
-      // api.online.callCultureUser({ ...params, userList }).then((res) => {});
-      /* end 这一步是为了创建房间时给客户端推流 */
-      //进入房间前鉴权
       entryBeforAuth(roomRes.obj?.roomId, userItem);
-      //目的是为了在鉴权之后才进到会议房间
+      // 目的是为了在鉴权之后才进到会议房间
       setTimeout(() => {
         dispatch.videoCall.setRoomId(roomRes.obj?.roomId);
         dispatch.videoCall.setOnLineUserList({
@@ -233,12 +198,13 @@ const AllMode = () => {
             data: userList,
           },
         });
-        setIsShowVideoList(true); //邀请人员成功跳转到视频通话页面
-        // setIsShowBigVideoView(true);
+        setIsShowVideoList(true);
       }, 0);
     }
   };
-  //指挥中心挂断链接
+  /**
+   * 结束当前连线，主持人关闭房间，非主持人主动挂断。
+   */
   const closeRoomHandle = () => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     Modal.confirm({
@@ -259,7 +225,6 @@ const AllMode = () => {
                 localStorage.setItem('isOnline', '0');
               }
               RtcProvider.dispose();
-              //关闭视频列表
               setIsShowVideoList(false);
               setIsShowBigVideoView(false);
               setVideoKey('1');
@@ -287,6 +252,9 @@ const AllMode = () => {
       },
     });
   };
+  /**
+   * 拉取房间内全部成员，刷新本地连线人员列表。
+   */
   const getAllUser = (roomId) => {
     api.online.getRoomInfo({ roomId }).then((res) => {
       if (res.status === 200) {
@@ -297,11 +265,9 @@ const AllMode = () => {
           ...item,
           video: true,
         }));
-        // homeOwerList[0].video = true;
         setPreviewUser(JSON.parse(JSON.stringify(homeOwerList[0])));
         console.log(homeOwerList[0], 'homeOwerList[0]');
         if (homeOwerList[0].video) {
-          // preview(homeOwerList[0]);
         }
         console.log(res?.obj?.users, ' res?.data?.users');
         let otherUserList = res?.obj?.users?.filter((item) => item.identity === 0);
@@ -309,7 +275,6 @@ const AllMode = () => {
           ...item,
           video: true,
         }));
-        // otherUserList[0].video = true;
         console.log(otherUserList, 'otherUserList');
         if (!isHomeOwner) {
           otherUserList = otherUserList.filter((item) => item.entered);
@@ -325,6 +290,9 @@ const AllMode = () => {
       }
     });
   };
+  /**
+   * 重新拉取房间成员并同步到 Redux，常用于邀请或状态变更后刷新。
+   */
   const refreshUser = (roomId) => {
     api.online.getRoomInfo({ roomId }).then((res) => {
       if (res.status === 200) {
@@ -337,13 +305,11 @@ const AllMode = () => {
           ...item,
           video: true,
         }));
-        // homeOwerList[0].video = true;
         let otherUserList = res?.obj?.users?.filter((item) => item.identity === 0);
         otherUserList = otherUserList.map((item) => ({
           ...item,
           video: true,
         }));
-        // otherUserList[0].video = true;
         console.log(otherUserList);
 
         let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
@@ -364,45 +330,32 @@ const AllMode = () => {
       }
     });
   };
+  /**
+   * 使用 DingRTC 加入房间并发布本地音视频流。
+   */
   const join = async () => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
-    // @ts-ignore
     await getAllUser(tempAuth?.roomId);
 
-    // 摄像头轨道
     let cameraTrack = {};
     await DingRTC.createCameraVideoTrack({
       frameRate: 15,
       dimension: 'VD_1280x720',
     })
       .then((res) => {
-        // res.play(`#aabbcc`);
         cameraTrack = res;
       })
       .catch((err) => {
         console.log('err', err);
       });
-    // // 麦克风轨道
     const micTrack = await DingRTC.createMicrophoneAudioTrack();
-    // micTrack.play();
-    // let cameraTrack = previewVido;
-    // let micTrack = previewAudio;
     setPreviewVido(cameraTrack);
     setPreviewAudio(micTrack);
-    // micTrack.stop();
-    // cameraTrack.play('#aabbcc');
     let name = currentUser.username || currentUser.name;
 
     webrtc
       .join(formatAuthInfo2(tempAuth, name))
       .then(() => {
-        // @ts-ignore
-        // webrtc.enableHighDefinitionPreview(false);
-        // @ts-ignore
-        // webrtc.configLocalAudioPublish = true;
-        // @ts-ignore
-        // webrtc.configLocalCameraPublish = false;
-
         webrtc
           .publish([cameraTrack, micTrack])
           .then(
@@ -413,51 +366,27 @@ const AllMode = () => {
               console.error(`推流失败：`, err);
             },
           )
-          .finally(() => {
-            // cameraTrack.play('#aabbcc');
-          });
+          .finally(() => {});
       })
       .catch((err) => {
         console.error(`加入房间失败：`, err);
       });
-    // webrtc // @ts-ignore
-    //   .joinChannel(formatAuthInfo(tempAuth), currentUser.username)
-    //   .then(() => {
-    //     // @ts-ignore
-    //     webrtc.publish().then(
-    //       (res) => {
-    //         console.log('发布流成功');
-    //       },
-    //       (err) => {
-    //         console.error(`推流失败：`, err);
-    //       },
-    //     );
-    //   })
-    //   .catch((err) => {
-    //     console.error(`加入房间失败：`, err);
-    //   });
   };
+  /**
+   * 监听远端成员加入事件，更新列表刷新状态。
+   */
   function onJoin() {
     webrtc.on('user-joined', (user) => {
       console.table(user);
       if (user.userId) {
-        let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
-        // refreshUser(tempAuth?.roomId);
         setRefreshFlag(Date.now());
       }
     });
-    // webrtc.on('onJoin', (publisher) => {
-    //   // console.log('onJoin');
-    //   console.table(publisher);
-    //   if (publisher.userId) {
-    //     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
-    //     refreshUser(tempAuth?.roomId);
-    //     // this.UPDATE_USER_LIST();
-    //   }
-    // });
   }
+  /**
+   * 监听远端成员取消发布事件，同步对方音视频状态。
+   */
   function onUnPublisher() {
-    // @ts-ignore
     webrtc.on('user-unpublished', (user, mediaType, auxiliary) => {
       console.log('user', user);
 
@@ -480,33 +409,18 @@ const AllMode = () => {
         .catch((err) => {
           console.log('取消失败', err);
         });
-
-      // webrtc
-      //   .unsubscribe(user.userId, mediaType, auxiliary)
-      //   .then((track) => {
-      //     console.log('取消成功===================', track);
-      //     chnageUserListInfo(user.userId, ['AUDIO_OFF', 'VIDEO_OFF'], false);
-      //   })
-      //   .catch((err) => {
-      //     console.log('取消失败', err);
-      //   });
     });
-    // @ts-ignore
-    // webrtc.on('onUnPublisher', (publisher) => {
-    //   console.log('onUnPublisher', publisher);
-    //   const userId = publisher.userId;
-    //   chnageUserListInfo(userId, ['AUDIO_OFF', 'VIDEO_OFF'], false);
-    // });
   }
+  /**
+   * 监听远端成员发布事件并订阅其音视频流。
+   */
   function onPublisher() {
     console.log('onPublisher***********************');
-    // @ts-ignore
     webrtc.on('user-published', (user, mediaType, auxiliary) => {
       console.log('user===================', user);
       console.log('mediaType===================', mediaType);
       console.log('auxiliary===================', auxiliary);
       const userId = user.userId;
-      // @ts-ignore
       webrtc
         .subscribe('mcu', 'audio', false)
         .then((ress) => {
@@ -544,79 +458,17 @@ const AllMode = () => {
           let videoFlowArr = videoFlowParams;
           videoFlowArr.push(videoFlowObj);
           dispatch.videoCall.setVideoFlowParams(videoFlowArr);
-          // ress.play(`#uid${userId}`);
 
-          let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
-          // let flag = false;
-          // let tempCurrentUser = {};
-          // for (let i = 0; i < onLineUserList.length; i++) {
-          //   if (onLineUserList[i].userId == userId) {
-          //     flag = true;
-          //     // tempCurrentUser = onLineUserList[i];
-          //   }
-          // }
-          // @ts-ignore
-          // const streamConfigs = webrtc.getUserInfo(userId).streamConfigs;
-          // if (streamConfigs) {
-          //   // 大流状态
-          //   const streamLargeStatus = getListItemInfo({
-          //     list: streamConfigs,
-          //     value: 'sophon_video_camera_large',
-          //     key: 'label',
-          //   })['state'];
-          //   // 小流状态
-          //   const streamSmallStatus = getListItemInfo({
-          //     list: streamConfigs,
-          //     value: 'sophon_video_camera_small',
-          //     key: 'label',
-          //   })['state'];
-          //   // 音频状态
-          //   const audioStatus = getListItemInfo({
-          //     list: streamConfigs,
-          //     value: 'sophon_audio',
-          //     key: 'label',
-          //   })['state'];
-          //   let optArr = [];
-          //   if (streamLargeStatus !== 'active' && streamSmallStatus !== 'active') {
-          //     // 判断视频按钮是否off
-          //     optArr.push('VIDEO_OFF');
-          //   } else {
-          //     optArr.push('VIDEO_ON');
-          //   }
-          //   if (audioStatus !== 'active') {
-          //     // 判断音频按钮是否off
-          //     optArr.push('AUDIO_OFF');
-          //   } else {
-          //     optArr.push('AUDIO_ON');
-          //   }
-          //   if (flag) {
-          //     // @ts-ignore
-          //     if (!tempCurrentUser.entered) {
-          //       // @ts-ignore
-          //       refreshUser(tempAuth.roomId);
-          //     } else {
-          //       chnageUserListInfo(userId, optArr, false);
-          //     }
-          //   } else {
-          //     // @ts-ignore
-          //     refreshUser(tempAuth.roomId);
-          //   }
-          // }
-          // let dom = document.getElementById(`video-item-${userId}`); // @ts-ignore
-          // refreshUser(tempAuth.roomId);
           setRefreshFlag(Date.now());
 
           let domId = `video-item-${userId}`;
           console.log('previewUser', previewUser);
           console.log('userId', userId);
           if (previewUser?.userId === userId && isShowBigVideoView && videoKey === '2') {
-            // dom = document.getElementById(`mainVideo`);
             domId = 'mainVideo';
           }
           console.log(webrtc, 'webrtc');
-          // @ts-ignore
           setTimeout(() => {
-            // let displayRes = webrtc.setDisplayRemoteVideo(userId, dom, 1);
             ress?.play(`#${domId}`);
           }, 0);
         })
@@ -624,90 +476,12 @@ const AllMode = () => {
           console.log('订阅失败视频', err);
         });
     });
-    // webrtc.on('onPublisher', (publisher) => {
-    //   const userId = publisher.userId;
-    //   webrtc // @ts-ignore
-    //     .subscribe(userId)
-    //     .then((res) => {
-    //       console.log('订阅成功');
-    //       let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
-    //       let flag = false;
-    //       let tempCurrentUser = {};
-    //       for (let i = 0; i < onLineUserList.length; i++) {
-    //         if (onLineUserList[i].userId == userId) {
-    //           flag = true;
-    //           tempCurrentUser = onLineUserList[i];
-    //         }
-    //       }
-    //       // @ts-ignore
-    //       const streamConfigs = webrtc.getUserInfo(userId).streamConfigs;
-    //       if (streamConfigs) {
-    //         // 大流状态
-    //         const streamLargeStatus = getListItemInfo({
-    //           list: streamConfigs,
-    //           value: 'sophon_video_camera_large',
-    //           key: 'label',
-    //         })['state'];
-    //         // 小流状态
-    //         const streamSmallStatus = getListItemInfo({
-    //           list: streamConfigs,
-    //           value: 'sophon_video_camera_small',
-    //           key: 'label',
-    //         })['state'];
-    //         // 音频状态
-    //         const audioStatus = getListItemInfo({
-    //           list: streamConfigs,
-    //           value: 'sophon_audio',
-    //           key: 'label',
-    //         })['state'];
-    //         let optArr = [];
-    //         if (streamLargeStatus !== 'active' && streamSmallStatus !== 'active') {
-    //           // 判断视频按钮是否off
-    //           optArr.push('VIDEO_OFF');
-    //         } else {
-    //           optArr.push('VIDEO_ON');
-    //         }
-    //         if (audioStatus !== 'active') {
-    //           // 判断音频按钮是否off
-    //           optArr.push('AUDIO_OFF');
-    //         } else {
-    //           optArr.push('AUDIO_ON');
-    //         }
-    //         if (flag) {
-    //           // @ts-ignore
-    //           if (!tempCurrentUser.entered) {
-    //             // @ts-ignore
-    //             refreshUser(tempAuth.roomId);
-    //           } else {
-    //             chnageUserListInfo(userId, optArr, false);
-    //           }
-    //         } else {
-    //           // @ts-ignore
-    //           refreshUser(tempAuth.roomId);
-    //         }
-    //       }
-    //       let dom = document.getElementById(`video-item-${userId}`); // @ts-ignore
-    //       console.log('previewUser', previewUser);
-    //       console.log('userId', userId);
-    //       if (previewUser?.userId === userId && isShowBigVideoView && videoKey === '2') {
-    //         dom = document.getElementById(`mainVideo`);
-    //       }
-    //       console.log(webrtc, 'webrtc');
-    //       // @ts-ignore
-    //       setTimeout(() => {
-    //         let displayRes = webrtc.setDisplayRemoteVideo(userId, dom, 1);
-    //       }, 0);
-    //       // setRefreshFlag(Date.now());
-    //     })
-    //     .catch((err) => {
-    //       console.log('订阅失败', err);
-    //     });
-    // });
   }
+  /**
+   * 监听成员离开事件，必要时结束整个连线。
+   */
   function onLeave() {
-    // @ts-ignore
     webrtc.on('user-left', (user) => {
-      // @ts-ignore
       if (previewUser.userId === user.userId) {
         setPreviewUser({});
       }
@@ -724,40 +498,15 @@ const AllMode = () => {
       if (leaveUser.identity) {
         message.warning(`${leaveUser.name} 离开通话，会议结束`);
         RtcProvider.dispose();
-        //关闭视频列表
         setIsShowBigVideoView(false);
         setVideoKey('1');
         setIsShowVideoList(false);
-      } else {
-        // message.warning(`${leaveUser.name} 离开通话`);
       }
     });
-    // @ts-ignore
-    // webrtc.on('onLeave', (data) => {
-    //   // @ts-ignore
-    //   if (previewUser.userId === data.userId) {
-    //     setPreviewUser({});
-    //   }
-    //   console.log('leave');
-    //   let tempUserList = onLineUserList.filter((item) => item.userId != data.userId);
-    //   let leaveUser = onLineUserList.filter((item) => item.userId == data.userId)[0];
-    //   dispatch.videoCall.setOnLineUserList({
-    //     type: 'RESET_ALL',
-    //     data: JSON.parse(JSON.stringify(tempUserList)),
-    //   });
-    //   //如果离开的是主持人，那么这个视频列表页面就关闭
-    //   if (leaveUser.identity) {
-    //     message.warning(`${leaveUser.name} 离开通话，会议结束`);
-    //     RtcProvider.dispose();
-    //     //关闭视频列表
-    //     setIsShowBigVideoView(false);
-    //     setVideoKey('1');
-    //     setIsShowVideoList(false);
-    //   } else {
-    //     message.warning(`${leaveUser.name} 离开通话`);
-    //   }
-    // });
   }
+  /**
+   * 预览指定成员的视频流，并在大画面中切换展示。
+   */
   function preview(userInfo) {
     zoom().then((res) => {
       console.log(userInfo, 'userInfo');
@@ -767,21 +516,11 @@ const AllMode = () => {
         let cameraTrack = previewVido;
         setTimeout(() => {
           previewUser.video && cameraTrack.play(`#mainVideo`);
-          // userInfo.video &&
-          //   webrtc // @ts-ignore
-          //     .startPreview(document.getElementById(`mainVideo`))
-          //     .then(() => {})
-          //     .catch((err) => {
-          //       // message.error('预览失败');
-          //     });
         }, 0);
       } else {
         console.log('预览vido');
 
         setTimeout(() => {
-          // userInfo.video && // @ts-ignore
-          //   webrtc.setDisplayRemoteVideo(userInfo.userId, document.getElementById(`mainVideo`), 1);
-
           let audioArr = [];
           audioFlowParams.forEach((item) => {
             let ids = audioArr.map((itm) => itm.userId);
@@ -826,6 +565,9 @@ const AllMode = () => {
       setPreviewUser(JSON.parse(JSON.stringify(userInfo)));
     });
   }
+  /**
+   * 关闭指定成员音频；本地成员直接静音，本地之外成员通过 WebSocket 同步。
+   */
   const AUDIO_OFF = async (info, isSend) => {
     let sendMessage = JSON.stringify({
       event: 'AUDIO_OFF',
@@ -834,34 +576,22 @@ const AllMode = () => {
         roomId,
         operatorId: currentUser.id,
       },
-    }); // @ts-ignore
+    });
     if (previewUser.userId === info.userId) {
       setPreviewUser(JSON.parse(JSON.stringify({ ...previewUser, audio: false })));
     }
-    // 操作自己
     if (info.userId?.includes(currentUser.id)) {
-      // @ts-ignore
-      webrtc.configLocalAudioPublish = false; // @ts-ignore
-
-      let cameraTrack = previewVido;
+      webrtc.configLocalAudioPublish = false;
       let micTrack = previewAudio;
       micTrack.setMuted(true);
-      // micTrack.stop();
-
-      // webrtc.publish([cameraTrack, micTrack]).then(
-      //   (res) => {
-      //     // @ts-ignore
-      //     isSend && socket.send(sendMessage);
-      //     setRefreshFlag(Date.now());
-      //   },
-      //   (err) => {},
-      // );
     } else {
-      // @ts-ignore
       isSend && socket.send(sendMessage);
       setRefreshFlag(Date.now());
     }
   };
+  /**
+   * 打开指定成员音频；本地成员直接恢复采集，其他成员通过 WebSocket 同步。
+   */
   const AUDIO_ON = (info, isSend) => {
     let sendMessage = JSON.stringify({
       event: 'AUDIO_ON',
@@ -870,34 +600,22 @@ const AllMode = () => {
         roomId,
         optUserId: currentUser.id,
       },
-    }); // @ts-ignore
+    });
     if (previewUser.userId === info.userId) {
       setPreviewUser(JSON.parse(JSON.stringify({ ...previewUser, audio: true })));
     }
-    // 操作自己
     if (info.userId?.includes(currentUser.id)) {
-      // @ts-ignore
-      webrtc.configLocalAudioPublish = true; // @ts-ignore
-
-      let cameraTrack = previewVido;
+      webrtc.configLocalAudioPublish = true;
       let micTrack = previewAudio;
       micTrack.setMuted(false);
-      // micTrack.play();
-
-      // webrtc.publish([cameraTrack, micTrack]).then(
-      //   (res) => {
-      //     // @ts-ignore
-      //     isSend && socket.send(sendMessage);
-      //     setRefreshFlag(Date.now());
-      //   },
-      //   (err) => {},
-      // );
     } else {
-      // @ts-ignore
       isSend && socket.send(sendMessage);
       setRefreshFlag(Date.now());
     }
   };
+  /**
+   * 关闭指定成员视频；本地成员直接关闭摄像头，其他成员通过 WebSocket 同步。
+   */
   const VIDEO_OFF = async (info, isSend) => {
     let sendMessage = JSON.stringify({
       event: 'VIDEO_OFF',
@@ -906,44 +624,24 @@ const AllMode = () => {
         roomId,
         operatorId: currentUser.id,
       },
-    }); // @ts-ignore
+    });
     if (previewUser.userId === info.userId) {
       setPreviewUser(JSON.parse(JSON.stringify({ ...previewUser, video: false })));
     }
-    // 操作自己
     if (info.userId?.includes(currentUser.id)) {
-      // @ts-ignore
-      webrtc.configLocalCameraPublish = false; // @ts-ignore
+      webrtc.configLocalCameraPublish = false;
 
       let cameraTrack = previewVido;
       cameraTrack.setMuted(true);
-      let micTrack = previewAudio;
-
-      // webrtc.publish([cameraTrack, micTrack]).then(
-      //   (res) => {
-      //     // @ts-ignore
-      //     isSend && socket.send(sendMessage);
-      //     setRefreshFlag(Date.now());
-      //   },
-      //   (err) => {},
-      // );
-      // webrtc // @ts-ignore
-      //   .stopPreview()
-      //   .then((res) => {
-      //     console.log('关闭本地预览成功');
-      //     webrtc.muteLocalCamera(true); //关闭本地视频采集
-      //     setRefreshFlag(Date.now());
-      //   })
-      //   .catch((err) => {
-      //     console.log('关闭本地预览失败');
-      //   });
     } else {
-      // @ts-ignore
       isSend && socket.send(sendMessage);
       setRefreshFlag(Date.now());
     }
   };
 
+  /**
+   * 打开指定成员视频；本地成员必要时补发视频流，其他成员通过 WebSocket 同步。
+   */
   const VIDEO_ON = async (info, isSend) => {
     let sendMessage = JSON.stringify({
       event: 'VIDEO_ON',
@@ -952,25 +650,21 @@ const AllMode = () => {
         roomId: info.roomId,
         operatorId: currentUser.id,
       },
-    }); // @ts-ignore
+    });
     if (previewUser.userId === info.userId && isShowBigVideoView && videoKey === '2') {
       console.log(preview, 'previewUser');
       setTimeout(() => {
         setPreviewUser(JSON.parse(JSON.stringify({ ...previewUser, video: true })));
       }, 0);
     }
-    // 操作自己
     if (info.userId?.includes(currentUser.id)) {
-      // @ts-ignore
       webrtc.configLocalCameraPublish = true;
-      // @ts-ignore
       console.log('自己操作自己走发布流程', sendMessage);
       console.log('previewUser', previewUser);
       console.log('info', info);
 
       let cameraTrack = previewVido;
       if (Object.keys(cameraTrack).length === 0) {
-        // let cameraTrack = {};
         await DingRTC.createCameraVideoTrack({
           frameRate: 15,
           dimension: 'VD_1280x720',
@@ -982,12 +676,10 @@ const AllMode = () => {
           .catch((err) => {
             console.log('err', err);
           });
-        // 麦克风轨道
         const micTrack = await DingRTC.createMicrophoneAudioTrack();
 
         webrtc.publish([cameraTrack, micTrack]).then(
           (res) => {
-            // @ts-ignore
             isSend && socket.send(sendMessage);
             setRefreshFlag(Date.now());
           },
@@ -997,70 +689,13 @@ const AllMode = () => {
         cameraTrack.setMuted(false);
       }
 
-      if (previewUser?.userId === info.userId && isShowBigVideoView && videoKey === '2') {
-        // webrtc // @ts-ignore
-        //   .startPreview(document.getElementById(`mainVideo`))
-        //   .then(() => {
-        //     console.log('预览成功');
-        //     setRefreshFlag(Date.now());
-        //   })
-        //   .catch((err) => {
-        //     // message.error('预览失败');
-        //   });
-        // DingRTC.createCameraVideoTrack({
-        //   frameRate: 15,
-        //   dimension: 'VD_1280x720',
-        // })
-        //   .then((res) => {
-        //     res.play(`#mainVideo`);
-        //   })
-        //   .finally(() => {
-        //     // setRefreshFlag(Date.now());
-        //   });
-      } else {
+      if (!(previewUser?.userId === info.userId && isShowBigVideoView && videoKey === '2')) {
         console.log(
           document.getElementById(`video-item-${info.userId}`),
           'document.getElementById(`video-item-${userId}`)',
         );
         cameraTrack.play(`#video-item-${info.userId}`);
         setRefreshFlag(Date.now());
-        // 摄像头轨道
-        // let cameraTrack = previewVido;
-        // if (Object.keys(cameraTrack).length === 0) {
-        //   // let cameraTrack = {};
-        //   await DingRTC.createCameraVideoTrack({
-        //     frameRate: 15,
-        //     dimension: 'VD_1280x720',
-        //   })
-        //     .then((res) => {
-        //       res.play(`#video-item-${info.userId}`);
-        //       cameraTrack = res;
-        //     })
-        //     .catch((err) => {
-        //       console.log('err', err);
-        //     });
-        //   // 麦克风轨道
-        //   const micTrack = await DingRTC.createMicrophoneAudioTrack();
-
-        //   webrtc.publish([cameraTrack, micTrack]).then(
-        //     (res) => {
-        //       // @ts-ignore
-        //       isSend && socket.send(sendMessage);
-        //       setRefreshFlag(Date.now());
-        //     },
-        //     (err) => {},
-        //   );
-        // }
-
-        // webrtc // @ts-ignore
-        //   .startPreview(document.getElementById(`video-item-${info.userId}`))
-        //   .then(() => {
-        //     console.log('预览成功');
-        //     setRefreshFlag(Date.now());
-        //   })
-        //   .catch((err) => {
-        //     // message.error('预览失败');
-        //   });
       }
     } else {
       console.log('previewUser', previewUser);
@@ -1068,32 +703,23 @@ const AllMode = () => {
       if (previewUser.userId === info.userId && isShowBigVideoView && videoKey === '2') {
         console.log(info.userId);
         console.log(document.getElementById(`mainVideo`));
-        // @ts-ignore
         webrtc.setDisplayRemoteVideo(info.userId, document.getElementById(`mainVideo`), 1);
-        // setRefreshFlag(Date.now());
       } else {
         console.log(
           document.getElementById(`video-item-${info.userId}`),
           'document.getElementById(`video-item-${info.userId}`)',
         );
-        setTimeout(() => {
-          // webrtc.setDisplayRemoteVideo(
-          //   info.userId,
-          //   document.getElementById(`video-item-${info.userId}`),
-          //   1,
-          // );
-        }, 0);
-        // @ts-ignore
-
         console.log('走这个流层了嘛', refreshFlag);
 
         setRefreshFlag(Date.now());
       }
-      // @ts-ignore
       isSend && socket?.send(sendMessage);
       setRefreshFlag(Date.now());
     }
   };
+  /**
+   * 将已挂断或未接通的成员重新发起邀请。
+   */
   const recall = (info) => {
     console.log('userItemd', info);
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
@@ -1105,14 +731,12 @@ const AllMode = () => {
     };
     api.online.callCultureUser({ roomId: tempAuth.roomId, userList: [params] }).then((res) => {
       if (res.status === 200) {
-        // callback([info]);
         refreshUser(tempAuth.roomId);
       }
     });
   };
   /**
-   * @description 挂断某用户
-   * @param info 用户信息
+   * 挂断指定成员，并同步更新房间中的在线成员列表。
    */
   const OFF_LINE = (info) => {
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
@@ -1130,7 +754,6 @@ const AllMode = () => {
               localStorage.removeItem('joinParams');
               localStorage.setItem('isOnline', '0');
             }
-            //自己操作自己
             if (tempAuth?.userId?.includes(info.userId)) {
               dispatch.videoCall.setOnLineUserList({
                 type: 'RESET_ALL',
@@ -1140,11 +763,9 @@ const AllMode = () => {
               });
               socket.close();
               RtcProvider.dispose();
-              //关闭视频列表
               setIsShowVideoList(false);
               return;
             } else {
-              // refreshUser(tempAuth?.roomId);
               const refreshArr = onLineUserList.filter(
                 (item) => !item.userId.includes(info.userId),
               );
@@ -1160,17 +781,23 @@ const AllMode = () => {
       },
     });
   };
+  /**
+   * 预留的挂断回调，当前由其他操作入口统一处理。
+   */
   const hangup = () => {};
   const optFun = {
-    preview, //  大屏预览
-    hangup, // 挂断
-    AUDIO_OFF, // 音频关闭
-    AUDIO_ON, // 音频开启
-    VIDEO_OFF, // 视频关闭
-    VIDEO_ON, // 视频开启
-    recall, // 视频重连
-    OFF_LINE, // 挂断某个用户
+    preview,
+    hangup,
+    AUDIO_OFF,
+    AUDIO_ON,
+    VIDEO_OFF,
+    VIDEO_ON,
+    recall,
+    OFF_LINE,
   };
+  /**
+   * 根据事件类型修改成员音视频状态，并触发对应的业务处理。
+   */
   function chnageUserListInfo(userId, typeList, isSend) {
     let currentUserIndex = onLineUserList.findIndex((item) => item.userId == userId);
     let tempuserList = onLineUserList;
@@ -1212,6 +839,9 @@ const AllMode = () => {
       },
     });
   }
+  /**
+   * 统一处理成员卡片上的预览、音视频开关和挂断操作。
+   */
   const optHandle = (userInfo, type) => {
     if (type === 'preview') {
       console.log(type, userInfo);
@@ -1221,9 +851,11 @@ const AllMode = () => {
       chnageUserListInfo(userInfo.userId, [type], true);
     }
   };
+  /**
+   * 监听 WebSocket 消息，并根据事件类型同步房间状态。
+   */
   const onMessage = () => {
     console.log('--message步骤--');
-    // @ts-ignore
     socket.onmessage = (response) => {
       console.log('response.data', response.data);
       const { event, data = {} } = JSON.parse(response.data) || {
@@ -1249,7 +881,7 @@ const AllMode = () => {
         return;
       }
       if (event === 'CLOSE_CONNECT') {
-        message.warning('会议已结束'); // @ts-ignore
+        message.warning('会议已结束');
         console.log('清空用户列表项');
         dispatch.videoCall.setOnLineUserList({
           type: 'CLEAR_ALL',
@@ -1288,8 +920,6 @@ const AllMode = () => {
         return;
       }
       if (event === 'GET_USER_INFO') {
-        // console.log('1111');
-        // setRefreshFlag(Date.now());
         return;
       }
       if (data?.roomId != tempAuth?.roomId) {
@@ -1302,10 +932,13 @@ const AllMode = () => {
     };
   };
 
-  const closeWs = () => {
-    // @ts-ignore
-    // socket.onclose = () => {};
-  };
+  /**
+   * 预留的 WebSocket 关闭入口，当前由外层统一管理。
+   */
+  const closeWs = () => {};
+  /**
+   * 在大小屏切换时恢复当前预览成员的视频显示。
+   */
   async function zoom() {
     console.log(isShowBigVideoView, videoKey, previewUser);
 
@@ -1317,36 +950,16 @@ const AllMode = () => {
 
       let cameraTrack = previewVido;
       previewUser.video && cameraTrack.play(`#video-item-${previewUser.userId}`);
-      // webrtc // @ts-ignore
-      //   .startPreview(document.getElementById(`video-item-${previewUser.userId}`))
-      //   .then(() => {
-      //     Promise.resolve();
-      //   })
-      //   .catch((err) => {
-      //     message.error('预览失败');
-      //   });
     } else {
       console.log(
         document.getElementById(`video-item-${previewUser.userId}`),
         'document.getElementById(`video-item-${previewUser.userId}`)',
       );
-      setTimeout(() => {
-        // let res = webrtc.setDisplayRemoteVideo(
-        //   previewUser.userId,
-        //   document.getElementById(`video-item-${previewUser.userId}`),
-        //   1,
-        // );
-        Promise.resolve();
-      }, 0);
-      // @ts-ignore
-
-      // setPreviewUser('');
     }
   }
   useEffect(() => {
     if (socket && onLineUserList.length > 1) {
       onMessage();
-      // closeWs();
     }
   }, [socket, onLineUserList, isShowVideoList, isShowBigVideoView]);
 
@@ -1365,16 +978,12 @@ const AllMode = () => {
     }
   }, [webrtc, socket]);
 
-  // useEffect(() => {
-  //   getUserAppId();
-  // }, []);
   return (
     <>
       <div className={styles.container}>
         {!isRmptPlanning && <Header />}
         {!isShowBigVideoView ? (
           <>
-            {/* <Overview /> */}
             <OrgMap
               list={locationData}
               item={activeItem}
@@ -1405,16 +1014,7 @@ const AllMode = () => {
                   />
                 </div>
                 <div style={{ height: 'calc(100% - 0.72rem)' }}>
-                  {/* <div
-                    id="aabbcc"
-                    style={{
-                      width: '200px',
-                      height: '100px',
-                      border: '3px solid #000',
-                    }}
-                  ></div> */}
                   {curTab === '1' && !isShowVideoList ? (
-                    //记者列表
                     <Reporter
                       setLocationData={setLocationData}
                       setActiveItem={setActiveItem}
@@ -1429,7 +1029,6 @@ const AllMode = () => {
                   ) : (
                     curTab === '1' &&
                     isShowVideoList && (
-                      //视频列表
                       <VideoList
                         refreshUser={refreshUser}
                         getAllUser={getAllUser}
@@ -1471,7 +1070,7 @@ const AllMode = () => {
                   )}
                 </div>
               </div>
-              {/*侧边栏*/}
+
               <div
                 className={styles.sidebarIsOpen}
                 onClick={() => {
@@ -1491,7 +1090,6 @@ const AllMode = () => {
             </div>
           </>
         ) : (
-          //大屏视频列表
           <BigViewVideoList
             refreshFlag={refreshFlag}
             previewUser={previewUser}

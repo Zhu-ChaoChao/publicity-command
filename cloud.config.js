@@ -39,37 +39,15 @@ module.exports = defineConfig(function ({ project, mode }) {
     },
 
     proxy: {
-      // '/gw/cms': {
-      //   target: 'https://testxwm.media.xinhuamm.net/', //测试地址
-      //   changeOrigin: true,
-      // },
-      // '/gw/rtc': {
-      //   target: 'https://testxwm.media.xinhuamm.net/', //测试地址
-      //   changeOrigin: true,
-      // },
-      // '/ws': {
-      //   target: 'https://testxwm.media.xinhuamm.net/', //测试地址
-      //   changeOrigin: true,
-      // },
-      // '/gslb': {
-      //   target: 'https://rgslb-gtm.rtc.aliyuncs.com/', //测试地址
-      //   changeOrigin: true,
-      // },
-      // '/amap': {
-      //   target: 'https://restapi.amap.com',
-      //   changeOrigin: true,
-      //   pathRewrite: {
-      //     '^/amap': '/',
-      //   },
-      // },
+
       '/rhptplanning': {
         target: 'https://appmedia.dg.cn',
-        // target: 'https://app.testnewmedia.xinhuaapp.com',
+
         changeOrigin: true,
       },
       '/planning': {
         target: 'https://app.test.cnxapp.gov.cn',
-        // target: 'https://app.testnewmedia.xinhuaapp.com',
+
         changeOrigin: true,
       },
       '/api': {

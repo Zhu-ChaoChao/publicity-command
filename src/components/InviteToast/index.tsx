@@ -39,7 +39,7 @@ const InviteToast = (props) => {
         if (res.status === 200) {
           let authData = res.obj;
           let appInfo = JSON.parse(localStorage.getItem('appInfo'));
-          //用户信息
+
           let userList = [
             {
               getuiId: null,
@@ -90,10 +90,6 @@ const InviteToast = (props) => {
               message.warning('会议已经结束！');
             }
           });
-          // setTimeout(() => {
-          //   setIsShowBigVideoView(true);
-          //   setTabKey('2');
-          // }, 1000);
         } else {
           localStorage.setItem('isOnline', '0');
           message.warning('您的通话已挂断，无法加入会议！');
@@ -113,26 +109,7 @@ const InviteToast = (props) => {
       }
     });
   };
-  useEffect(() => {
-    // if (timer) {
-    //   clearInterval(timer.current);
-    // }
-    // timer.current = setInterval(() => {
-    //   if (window.location.href.includes('/online/video')) {
-    //     return;
-    //   }
-    //   api.online.getUserRoom({ userId: `c_${currentUser?.id}` }).then((res) => {
-    //     if (res.code === 0) {
-    //       if (!res?.data?.entered && res?.data && localStorage.getItem('isOnline') !== '1') {
-    //         setShow(true);
-    //         setInfo({ ...info, ...res.data });
-    //       } else {
-    //         setShow(false);
-    //       }
-    //     }
-    //   });
-    // }, 5000);
-  }, [show]);
+  useEffect(() => {}, [show]);
 
   return (
     <div className={styles.inviteToast} style={{ display: show ? 'block' : 'none' }}>

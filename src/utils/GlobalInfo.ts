@@ -39,7 +39,6 @@ class GlobalInfo {
 
   static get loginPath() {
     let appID = localStorage.getItem('appID');
-    //return `/statics/civilization-practice/index.html#${routerTree.login}?appId=${this.appId}`;
     return `/statics/civilization-practice/index.html#${routerTree.login}?appId=${appID}`;
   }
 

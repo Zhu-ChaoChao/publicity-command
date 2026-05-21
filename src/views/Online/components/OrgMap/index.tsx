@@ -18,27 +18,32 @@ import PlanInfo from '../PlanInfo';
 import { CloudUtils } from 'cloud-xinyi';
 import { color } from 'echarts';
 
-const AppKey = 'b6208ea12c5b6da4dd1eaf583dbea95d'; //娟姐的账号申请的key
+const AppKey = 'b6208ea12c5b6da4dd1eaf583dbea95d';
 
+/**
+ * 地图视图，负责展示记者点位、信息卡片和连线入口。
+ */
 const OrgMap = (props) => {
   let { list, item, reporterInfo, reporterObj, inviteUser, onLineUserList, isShowVideoList } =
     props;
   const history = useHistory();
 
   const { map_center } = CloudUtils.getQuery(history.location.search);
-  const [makeList, setMakeList] = useState([]); //地图定位显示点列表
-  const [center, setCenter] = useState<any>({}); //地图中心点
-  const [active, setActive] = useState<any>({}); //选中的站点
-  const [showCardDetail, setShowCardDetail] = useState(false); // 展示地图上的采访安排
+  const [makeList, setMakeList] = useState([]);
+  const [center, setCenter] = useState<any>({});
+  const [active, setActive] = useState<any>({});
+  const [showCardDetail, setShowCardDetail] = useState(false);
   const [addressText, setAddressText] = useState('');
-  const [topicId, setTopicId] = useState(''); // 选题id
-  const [taskId, setTaskId] = useState(''); // 记者id
-  const [topicVisible, setTopicVisible] = useState(false); // 选题弹窗
-  const [infoOpen, setInfoOpen] = useState(false); //策划任务详情
-  const [currentInfo, setCurrentInfo] = useState({}); //当前选择的策划任务
+  const [topicId, setTopicId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [topicVisible, setTopicVisible] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [currentInfo, setCurrentInfo] = useState({});
   const trafficWay = ['其他', '派车', '来车', '公交', '地铁 ', '摩的', '自驾', '出租车', '跟随'];
-  const [openScroll, setOpenScroll] = useState(true); //当前选择的策划任务
-  //判断视频列表是否已经存在列表中的记者
+  const [openScroll, setOpenScroll] = useState(true);
+  /**
+   * 判断记者是否已经在当前连线列表中，避免重复邀请。
+   */
   const isInviteUser = (row) => {
     console.log(row);
 
@@ -52,6 +57,9 @@ const OrgMap = (props) => {
       return false;
     }
   };
+  /**
+   * 根据经纬度反查地址文本，用于地图卡片展示。
+   */
   const getAddress = (lng, lat) => {
     if (!lat || !lng) {
       setAddressText('');
@@ -74,7 +82,10 @@ const OrgMap = (props) => {
   useEffect(() => {
     console.log('刷新页面');
   }, [isShowVideoList, onLineUserList]);
-  // 自定义地图点样式
+
+  /**
+   * 渲染地图点位及其选中态卡片内容。
+   */
   const renderMarkerFn = (extData) => {
     const { position } = extData;
     const markerStyle = {
@@ -110,8 +121,6 @@ const OrgMap = (props) => {
                       <img
                         src={mapVideo}
                         onClick={() => {
-                          // console.log(reporterInfo, 'reporterInfo');
-                          // return;
                           inviteUser(reporterInfo);
                         }}
                       />
@@ -122,120 +131,6 @@ const OrgMap = (props) => {
                   <img src={mapCard} className={styles.cardContentMap} />
                   {addressText || '暂无位置'}
                 </div>
-                {/* <div
-                  className={styles.planBox}
-                  style={{ maxHeight: '400px', minHeight: '140px', overflow: 'auto' }}
-                >
-                  {reporterObj?.planTaskList?.length > 0 ? (
-                    <>
-                      {!showCardDetail ? (
-                        <div className={styles.planItem}>
-                          <div className={styles.planTop}>
-                            <div className={styles.planType}>
-                              {reporterObj?.planTaskList[0].planningLevel == 'center'
-                                ? '中心'
-                                : '部门'}
-                            </div>
-                            <div className={styles.planTitle}>
-                              {reporterObj?.planTaskList[0].projectName}
-                            </div>
-                          </div>
-                          <div className={styles.planCenter}>
-                            <div className={styles.planTime}>
-                              {reporterObj?.planTaskList[0]?.beginTime &&
-                                moment(reporterObj?.planTaskList[0]?.beginTime).format(
-                                  'YYYY.MM.DD',
-                                )}{' '}
-                              -{' '}
-                              {reporterObj?.planTaskList[0]?.endTime &&
-                                moment(reporterObj?.planTaskList[0]?.endTime).format('YYYY.MM.DD')}
-                            </div>
-                            <div className={styles.planProgress}>
-                              完成度：{reporterObj?.planTaskList[0].completionDegree}%
-                            </div>
-                          </div>
-                          <div
-                            className={styles.planFooter}
-                            onClick={() => {
-                              setInfoOpen(true);
-                              setCurrentInfo(reporterObj?.planTaskList[0]);
-                            }}
-                          >
-                            <p className={styles.planInfo}>
-                              {reporterObj?.planTaskList[0].taskContent}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          {reporterObj?.planTaskList.map((item, index) => {
-                            return (
-                              <div className={styles.planItem} key={index}>
-                                <div className={styles.planTop}>
-                                  <div className={styles.planType}>
-                                    {item.planningLevel == 'center' ? '中心' : '部门'}
-                                  </div>
-                                  <div className={styles.planTitle}>{item.projectName}</div>
-                                </div>
-                                <div className={styles.planCenter}>
-                                  <div className={styles.planTime}>
-                                    {item?.beginTime &&
-                                      moment(item?.beginTime).format('YYYY.MM.DD')}{' '}
-                                    - {item?.endTime && moment(item?.endTime).format('YYYY.MM.DD')}
-                                  </div>
-                                  <div className={styles.planProgress}>
-                                    完成度：{item.completionDegree}%
-                                  </div>
-                                </div>
-                                <div
-                                  className={styles.planFooter}
-                                  onClick={() => {
-                                    setInfoOpen(true);
-                                    setCurrentInfo(item);
-                                  }}
-                                >
-                                  <p className={styles.planInfo}>{item.taskContent}</p>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <div className={styles.cardNoList}>暂无策划任务...</div>
-                  )}
-                </div>
-                {reporterObj?.planTaskList?.length > 1 && (
-                  <div
-                    className={styles.cardBottomDown}
-                    onClick={() => {
-                      if (reporterObj?.planTaskList?.length > 0) {
-                        setShowCardDetail(!showCardDetail);
-                      }
-                    }}
-                  >
-                    <div className={styles.tipBox}>
-                      <InfoCircleOutlined style={{ fontSize: 14, marginRight: '5px' }} />
-                      {showCardDetail ? '收起卡片后可滑动地图' : '展开卡片后可查看全部'}
-                    </div>
-                    {showCardDetail ? (
-                      <img
-                        onClick={() => {
-                          setOpenScroll(true);
-                        }}
-                        src={mapUp}
-                      />
-                    ) : (
-                      <img
-                        onClick={() => {
-                          setOpenScroll(false);
-                        }}
-                        src={mapDown}
-                      />
-                    )}
-                  </div>
-                )} */}
               </div>
             </div>
           )}
@@ -268,7 +163,7 @@ const OrgMap = (props) => {
         });
       }
     }
-  }, [list, item, showCardDetail, reporterInfo, reporterObj]); //这里监听item 是为了 动态改变地图点的样式，不然不会重新渲染地图点
+  }, [list, item, showCardDetail, reporterInfo, reporterObj]);
 
   useEffect(() => {
     if (item?.latitude || !map_center) {

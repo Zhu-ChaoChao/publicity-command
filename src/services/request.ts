@@ -8,25 +8,11 @@ export const axiosInstance = axios.create({
   timeout: 30000,
 });
 
-//let token = sessionStorage.getItem('token');
-
 axiosInstance.interceptors.request.use(
   (config) => {
-    if (process.env.NODE_ENV === 'development') {
-      // 开发阶段加上，固定全媒账号
-      // config.headers['isdev'] = 1;
-      //config.headers['devUserId'] = 'ae3ea12086a34545ace4877d3146bbba'; // 管理员
-      // config.headers['devUserId'] = 'e805cfd5347c4397a713bba7a3d202c3'; // 花花
-      // config.headers['devUserId'] = '81b4d01bef8149039d8c7aac3c0b353a'; // 邓剑
-      //config.headers['devUserId'] = '5eca59b9817f4d89b43131c008bf6a11'; // 一页
-    }
     if (config.url.startsWith('/planning')) {
       config.url = `${config.url}`;
     }
-    // let token = localStorage.getItem('token');
-    // let appID = localStorage.getItem('appID');
-    // config.headers['token'] = token;
-    // config.headers['App-ID'] = appID;
     return config;
   },
   (error) => {

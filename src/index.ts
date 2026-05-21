@@ -31,10 +31,7 @@ export async function defineInitState() {
   const history = GlobalInfo.routerHistory;
   let currentUser: GlobalAPI.ICurrentUser = null;
   let currentMenuData = null;
-  // if (history.location.pathname !== routerTree.login) {
-  // 非登录页
-  // currentMenuData = await getConfigTypeList(2);
-  // }
+
   async function fetchUserInfo() {
     try {
       const res = await api.global.getCurrentUserInfo();
@@ -53,7 +50,6 @@ export async function defineInitState() {
 export function defineAccess(initialState: any) {
   const { currentUser, currentMenuData } = initialState;
 
-  // TODO：根据用户信息中的基础角色信息，初始化角色权限
   const access = {
     /** 超级管理员 */
     isAdmin: currentUser?.level === BaseRoleEnum.ADMIN,

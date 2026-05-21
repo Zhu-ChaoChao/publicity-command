@@ -29,7 +29,6 @@ const MainLayout: React.FC<RouteComponentProps> = (props) => {
    */
   function onDropDownMenuClick(key: string) {
     if (key === 'logout') {
-      // 退出登录
       history.push(routerTree.login);
     }
   }

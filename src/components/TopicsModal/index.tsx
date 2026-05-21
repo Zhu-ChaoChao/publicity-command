@@ -9,7 +9,7 @@ import styles from './index.module.scss';
 
 const TopicsModal = (props) => {
   const { visible, setVisible, topicId, taskId } = props;
-  const [info, setInfo] = useState<any>({}); // 采访安排详情
+  const [info, setInfo] = useState<any>({});
   const [spinning, setSpinning] = useState<any>({});
 
   useEffect(() => {

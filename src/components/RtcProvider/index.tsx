@@ -6,7 +6,15 @@ import { message } from 'antd';
 import websocket from './websocket';
 import api from '@/services';
 
-export const RtcContext = createContext({
+type RtcContextValue = {
+  setSocket?: (socket: any) => void;
+  setWebrtc?: (webrtc: any) => void;
+  webrtc: any;
+  socket: any;
+  initSocket: (() => void) | null;
+};
+
+export const RtcContext = createContext<RtcContextValue>({
   setSocket: () => {},
   setWebrtc: () => {},
   webrtc: {},
@@ -22,7 +30,7 @@ type IRtcProviderInstance = {
 const RtcProvider = (props, ref) => {
   const { children } = props;
   const { roomId, joinParams, onLineUserList } = useSelector((state) => state.videoCall);
-  // const webrtcRef = useRef();
+
   const [webrtc, setWebrtc] = useState<any>();
   const [socket, setSocket] = useState<any>();
   console.log(webrtc);
@@ -32,32 +40,11 @@ const RtcProvider = (props, ref) => {
       return;
     }
 
-    // let aaa = DingRTC.createClient();
-    // console.log(DingRTC.checkSystemRequirements(), 'ajsdkljaslk');
     if (DingRTC.checkSystemRequirements()) {
       setWebrtc(DingRTC.createClient());
     } else {
       setWebrtc('');
     }
-
-    //@ts-ignore
-    // let aliWebrtc = new window.AliRtcEngine();
-    // await aliWebrtc
-    //   .isSupport({
-    //     isDebug: window.location.host.includes(':999') ? true : false,
-    //   })
-    //   .then((res) => {
-    //     // isSupported = true;
-    //     setWebrtc(aliWebrtc);
-    //   })
-    //   .catch((err) => {
-    //     setWebrtc('');
-    //     // isSupported = false;
-    //     message.error(err.message);
-    //   });
-
-    //@ts-ignore
-    // setWebrtc(new window.AliRtcEngine());
   };
 
   function initSocket() {
@@ -72,7 +59,7 @@ const RtcProvider = (props, ref) => {
     }
     let tempAuth = JSON.parse(localStorage.getItem('joinParams'));
     console.log(tempAuth, 'tempAuth,tempAuth');
-    // wss://wwwmedia.dg.cn/rhptteamworkapi/ws/online/{token}
+
     let basename =
       process.env.NODE_ENV === 'production' ? window.location.host : 'app.test.cnxapp.gov.cn';
     let address = `wss://${basename}/planning/ws/room/${tempAuth?.roomId}/${tempAuth?.userId}`;
@@ -80,10 +67,7 @@ const RtcProvider = (props, ref) => {
       setSocket(roomSocket);
     });
   }
-  function onclose() {
-    // initSocket();
-  }
-  //@ts-ignore
+  function onclose() {}
   RtcProvider.dispose = () => {
     console.log('---释放本地实例，关闭本地视频采集---');
     localStorage.removeItem('joinParams');
@@ -91,12 +75,6 @@ const RtcProvider = (props, ref) => {
       if (localStorage.getItem('isOnline')) {
         localStorage.setItem('isOnline', '0');
       }
-      // webrtc.stopPreview();
-      // webrtc.unPublish();
-      // webrtc.muteLocalMic(true);
-      // webrtc.muteLocalCamera(true);
-      // webrtc.dispose();
-      // webrtc.destroy();
       webrtc.leave();
       window.location.reload();
       setTimeout(() => {

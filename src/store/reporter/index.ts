@@ -10,7 +10,7 @@ import { createModel } from '@/.xylib';
  * 4 嘉宾断开状态（主动断开、异常状态）
  */
 const initState = {
-  reporterList: [], //记者列表
+  reporterList: [],
 };
 
 export default createModel({

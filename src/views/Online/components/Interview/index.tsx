@@ -14,17 +14,17 @@ const { Panel } = Collapse;
 
 const Interview = (props) => {
   const { setLocationData, setActiveItem, getReporterDetail } = props;
-  const [interviewData, setInterviewData] = useState([]); //采访列表
-  const [interviewDetailVisible, setInterviewDetailVisible] = useState<any>(false); // 采访安排弹窗
-  const [detailId, setDetailId] = useState<any>(''); // 采访安排id
+  const [interviewData, setInterviewData] = useState([]);
+  const [interviewDetailVisible, setInterviewDetailVisible] = useState<any>(false);
+  const [detailId, setDetailId] = useState<any>('');
   const [keyword, setKeyword] = useState('');
   const [range, setRange] = useState('0');
   const [total, setTotal] = useState(0);
   const [pageNum, setPageNum] = useState(1);
-  const [nowAddress, setNowAddress] = useState(); //当前点击的记者图片显示黄色
-  const [topicId, setTopicId] = useState(''); // 选题id
-  const [taskId, setTaskId] = useState(''); // 记者id
-  const [topicVisible, setTopicVisible] = useState(false); // 选题弹窗
+  const [nowAddress, setNowAddress] = useState();
+  const [topicId, setTopicId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [topicVisible, setTopicVisible] = useState(false);
 
   const getInterviewPage = async (value) => {
     const res = await api.online.interviewPage({
@@ -52,21 +52,20 @@ const Interview = (props) => {
     getInterviewPage({ pageNum: 1, pageSize: 20 });
   }, []);
 
-  //搜索关键词
   const searchKeyword = (e) => {
     setKeyword(e.target.value);
     getInterviewPage({ pageNum: 1, pageSize: 20, keyword: e.target.value, range });
   };
-  //下拉筛选
+
   const searchSelect = (value) => {
     getInterviewPage({ pageNum: 1, pageSize: 20, keyword, range: value });
   };
-  //分页
+
   const onPagination = (value) => {
     setPageNum(value);
     getInterviewPage({ pageNum, pageSize: 20, keyword, range: value });
   };
-  //定位
+
   const onClickLocation = (sonItem) => {
     setNowAddress(sonItem?.executorId);
     setActiveItem(sonItem);

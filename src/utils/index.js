@@ -1,5 +1,4 @@
 import moment from 'moment';
-// import axios from 'axios';
 import axios from '@/services/request';
 import OSS from 'ali-oss';
 import { message } from 'antd';
@@ -28,11 +27,7 @@ export const ossUploadFile = async ({ file, fileName, fileType, progress }) => {
   const res = await axios.post('/upload/sts/authorize', {
     fileType,
   });
-  const {
-    // data: { code, data },
-    code,
-    data,
-  } = res;
+  const { code, data } = res;
 
   if (code !== 0) {
     return false;
@@ -112,12 +107,6 @@ export function fileLinkToStreamDownload(url, fileName = '', type = '') {
   const _fileName = fileName || url.replace(/(.*\/)*([^.]+).*/gi, '$2');
   const _type = type || url.split('.').pop().toLowerCase();
 
-  // let reg = /^([hH][tT]{2}[pP]:\/\/|[hH][tT]{2}[pP][sS]:\/\/)(([A-Za-z0-9-~]+).)+([A-Za-z0-9-~\/])+$/;
-  // if (!reg.test(url)) {
-  //   // throw new Error('传入参数不合法,不是标准的文件链接');
-  //
-  // } else {
-  //
   const _url = url.replace('https:', '').replace('http:', '');
 
   let xhr = new XMLHttpRequest();
@@ -132,7 +121,6 @@ export function fileLinkToStreamDownload(url, fileName = '', type = '') {
     }
   };
   xhr.send();
-  // }
 }
 
 /**
@@ -150,9 +138,6 @@ function downloadExportFile(blob, tagFileName, fileType) {
     href = window.URL.createObjectURL(blob); //创建下载的链接
   }
   downloadElement.href = href;
-  // downloadElement.download = `${
-  //   tagFileName + moment(new Date().getTime()).format('YYYYMMDDhhmmss')
-  // }.${fileType}`; //下载后文件名
   downloadElement.download = `${tagFileName}.${fileType}`; //下载后文件名
   document.body.appendChild(downloadElement);
   downloadElement.click(); //点击下载
@@ -171,7 +156,6 @@ export function downloadExport(res, name) {
     new Blob(binaryData, { type: 'application/vnd.ms-excel;charset=UTF-8' }),
   );
   a.href = url;
-  // a.download = `${name}.xlsx`;
   a.download = '';
   a.target = '_blank';
   a.style.display = 'none';

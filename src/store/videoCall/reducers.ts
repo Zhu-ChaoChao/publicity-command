@@ -43,7 +43,7 @@ const reducers = {
             isInvitation: payload.data.isInvitation ? true : false,
           });
         });
-        //去重
+
         const onLineReporter = Object.values(
           [...state.onLineUserList, ...userList].reduce((acc, cur) => {
             acc[cur.userId] = cur;
